@@ -6,13 +6,13 @@
 <title>แดชบอร์ดร้านอาหาร</title>
 <link rel="icon" type="image/png" href="logo.png">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a64;--line:#e4e2da;--blue:#2a78d6;--orange:#eb6834;--green:#1baf7a;--yellow:#eda100;--ok:#1d6b43;--bad:#a32d2d;--warnbg:#fff4d6;--warn:#7a5200;--okbg:#e6f4ec}
+:root{--bg:#f0f5f1;--card:#fff;--ink:#1c1c1a;--mute:#5f6b64;--line:#d8e4dc;--accent:#1f5b3f;--blue:#1f5b3f;--orange:#eb6834;--green:#3f9f6b;--lite:#94d2ab;--yellow:#eda100;--ok:#1d6b43;--bad:#a32d2d;--warnbg:#fff4d6;--warn:#7a5200;--okbg:#dff0e5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
 .wrap{margin:0;padding:0}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.15em}
 header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:10px}
-h1{font-size:24px;margin:0;font-weight:600}
+h1{font-size:24px;margin:0;font-weight:600;color:var(--accent)}
 .pick{font-size:15px;color:var(--mute)}
 select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .status{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;font-size:14px}
@@ -21,6 +21,11 @@ select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line)
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 .btn{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.seg .segT{font-size:14px;color:var(--mute)}
+.seg button{font:inherit;font-size:15px;padding:6px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button:hover{background:var(--bg)}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .why{width:100%;color:var(--warn);font-size:13px}
 .layout{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start}
 main{width:100%;max-width:1080px;margin:0 auto;padding:16px 22px}
@@ -31,7 +36,7 @@ aside{order:-1;position:sticky;top:0;height:100vh;overflow-y:auto;background:var
 nav{display:flex;flex-direction:column;gap:8px}
 nav button{font:inherit;font-size:16px;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 nav button:hover{background:var(--bg)}
-nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 @media(max-width:1000px) and (min-width:701px){.layout{grid-template-columns:190px minmax(0,1fr)}main{padding:16px 14px}.brand img{width:120px}nav button{padding:11px 12px;font-size:15px}}
 @media(max-width:700px){.layout{grid-template-columns:1fr}main{padding:14px 16px}aside{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);order:-1;display:flex;flex-direction:column;padding:12px 16px}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;padding-bottom:10px}.brand img{width:64px;margin:0}nav{flex-direction:row;flex-wrap:wrap}nav button{width:auto;flex:1 1 auto;justify-content:center;padding:10px 14px;font-size:15px}.menuT{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
@@ -67,7 +72,7 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 td.n,th.n{text-align:right}td.d{white-space:normal;min-width:120px}
 th.sort{cursor:pointer;user-select:none;color:var(--ink)}th.sort:hover{background:var(--bg)}
 th.sort .ar{display:inline-block;margin-left:4px;font-size:12px;color:var(--blue)}
-tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0;background:var(--bg)}
+tfoot td{font-weight:600;border-top:2px solid var(--accent);border-bottom:0;background:var(--okbg);color:var(--accent)}
 .more{margin-top:10px}
 .empty{color:var(--mute);padding:10px 0}
 .pg{display:none}.pg.on{display:block}
@@ -93,13 +98,20 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
     <div class="card"><p class="say" id="say"></p></div>
     <div class="kpis" id="kpis"></div>
     <div class="card">
-      <h2>รายได้ เทียบกับ รายจ่าย ในแต่ละวัน</h2>
-      <p class="how">เส้นสีน้ำเงิน = เงินที่เข้ามา, เส้นสีส้มประ = เงินที่จ่ายออกไป ถ้าเส้นน้ำเงินอยู่เหนือเส้นส้ม แปลว่าวันนั้นได้กำไร</p>
-      <div class="lg"><span><i style="background:var(--blue)"></i>รายได้</span><span><i style="background:var(--orange)"></i>รายจ่าย</span></div>
-      <div class="ch" id="c1" role="img" aria-label="กราฟเส้นรายได้เทียบรายจ่ายรายวัน"></div>
+      <h2>ทั้งเดือน เงินเข้า เทียบกับ เงินออก</h2>
+      <p class="how">แถบยิ่งยาว ยิ่งเป็นเงินจำนวนมาก</p>
+      <div id="cmp"></div>
     </div>
     <div class="card">
-      <h2>ลูกค้าจ่ายเงินช่องทางไหนมากที่สุด</h2>
+      <h2>เงินเข้า เงินออก แต่ละวัน</h2>
+      <p class="how">แต่ละวันมี 2 แท่งคู่กัน แท่งเขียว = ขายได้ แท่งส้ม = จ่ายออกไป ถ้าแท่งส้มสูงกว่าแท่งเขียว แปลว่าวันนั้นจ่ายมากกว่าที่ขายได้ (เอาเมาส์ชี้หรือแตะที่แท่งเพื่อดูตัวเลข)</p>
+      <div class="seg" id="rng" role="group" aria-label="เลือกช่วงวันที่แสดง"><span class="segT">ดูย้อนหลัง</span><button type="button" data-r="7">7 วัน</button><button type="button" data-r="15">15 วัน</button><button type="button" data-r="all" class="on">ทั้งเดือน</button></div>
+      <div class="lg"><span><i style="background:var(--blue)"></i>ขายได้ (เงินเข้า)</span><span><i style="background:var(--orange)"></i>จ่ายออก (เงินออก)</span></div>
+      <div class="ch" id="c1" role="img" aria-label="กราฟแท่งคู่ขายได้เทียบจ่ายออกแต่ละวัน"></div>
+      <p class="how" id="c1n" style="margin:6px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>ลูกค้าชำระเงินผ่านช่องทางไหนมากที่สุด</h2>
       <p class="how">แถบยาวคือยอดขายทั้งเดือน แบ่งสีตามช่องทางรับเงิน</p>
       <div class="mix" id="mix"></div>
       <div class="lg" id="mixl"></div>
@@ -111,7 +123,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
     <div class="card">
       <h2>รายได้แต่ละวัน</h2>
       <p class="how">แต่ละแท่งคือ 1 วัน ยิ่งสูงยิ่งขายได้มาก สีในแท่งบอกว่าเงินเข้ามาทางไหน (เอาเมาส์ชี้หรือแตะที่แท่งเพื่อดูตัวเลข)</p>
-      <div class="lg"><span><i style="background:var(--blue)"></i>เงินสด</span><span><i style="background:var(--green)"></i>เงินโอน</span><span><i style="background:var(--yellow)"></i>เดลิเวอรี</span></div>
+      <div class="lg"><span><i style="background:var(--blue)"></i>เงินสด</span><span><i style="background:var(--green)"></i>เงินโอน</span><span><i style="background:var(--lite)"></i>เดลิเวอรี</span></div>
       <div class="ch" id="c2" role="img" aria-label="กราฟแท่งรายได้รายวันแยกตามช่องทาง"></div>
       <div class="chips" id="incChips"></div>
     </div>
@@ -200,8 +212,8 @@ function catIcon(name){
  return 'tag'}
 
 /* ===== เครื่องมือช่วย ===== */
-var BLUE='#2a78d6',ORANGE='#eb6834',GREEN='#1baf7a',YELLOW='#eda100',GRID='#e4e2da',TICK='#6b6a64',GRAY='#9a998f';
-var CATCOL=[BLUE,ORANGE,GREEN,YELLOW,'#e87ba4','#6250d6'];
+var BLUE='#1f5b3f',ORANGE='#eb6834',GREEN='#3f9f6b',LITE='#94d2ab',YELLOW='#eda100',GRID='#dfe8e2',TICK='#5f6b64',GRAY='#9a998f';
+var CATCOL=[BLUE,ORANGE,GREEN,YELLOW,'#2a8a9a','#8a5a3c'];
 var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 var WD=['อา','จ','อ','พ','พฤ','ศ','ส'];
@@ -252,16 +264,19 @@ function sample(){var s=7;function r(){s=(s*9301+49297)%233280;return s/233280}
 var charts=[];
 function niceMax(v){var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 function draw(el,o){
- var W=el.clientWidth||600,H=el.clientHeight||300,m={l:44,r:8,t:10,b:26},pw=W-m.l-m.r,ph=H-m.t-m.b,n=o.labels.length,i,k;
+ var W=el.clientWidth||600,H=el.clientHeight||300,m={l:44,r:8,t:10,b:o.sub?42:26},pw=W-m.l-m.r,ph=H-m.t-m.b,n=o.labels.length,i,k;
  var tot=[];for(i=0;i<n;i++){var a=0,mx=0;o.series.forEach(function(s){a+=s.data[i];mx=Math.max(mx,s.data[i])});tot.push(o.stacked?a:mx)}
  var max=niceMax(Math.max(1,Math.max.apply(null,tot))*1.05);
  function X(i){return m.l+pw*(i+0.5)/n}function Y(v){return m.t+ph*(1-v/max)}
  var h='<svg width="'+W+'" height="'+H+'" style="display:block">';
  for(k=0;k<=4;k++){var gv=max*k/4;h+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(gv)+'" y2="'+Y(gv)+'" stroke="'+GRID+'"/><text x="'+(m.l-6)+'" y="'+(Y(gv)+4)+'" text-anchor="end" font-size="12" fill="'+TICK+'">'+fmt(gv/1000)+'k</text>'}
- var step=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(pw/26))));
- for(i=0;i<n;i+=step)h+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="'+TICK+'">'+o.labels[i]+'</text>';
+ var step=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(pw/22))));
+ for(i=0;i<n;i+=step){h+='<text x="'+X(i)+'" y="'+(H-(o.sub?22:6))+'" text-anchor="middle" font-size="12" fill="'+TICK+'">'+o.labels[i]+'</text>';
+  if(o.sub)h+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="'+TICK+'" opacity=".8">'+o.sub[i]+'</text>'}
  h+='<rect id="band" x="0" y="'+m.t+'" width="'+(pw/n)+'" height="'+ph+'" fill="rgba(0,0,0,.06)" style="display:none"/>';
- if(o.type=='bar'){var bw=Math.min(22,pw/n*0.72);
+ if(o.type=='gbar'){var ns=o.series.length,gw=Math.min(34,pw/n*0.84),sw=gw/ns;
+  for(i=0;i<n;i++)o.series.forEach(function(s,si){var v=s.data[i];if(v>0)h+='<rect x="'+(X(i)-gw/2+si*sw)+'" y="'+Y(v)+'" width="'+Math.max(1,sw-1)+'" height="'+Math.max(1,Y(0)-Y(v))+'" rx="2" fill="'+s.color+'"/>'})
+ }else if(o.type=='bar'){var bw=Math.min(22,pw/n*0.72);
   for(i=0;i<n;i++){var base=0;o.series.forEach(function(s){var v=s.data[i];if(v>0)h+='<rect x="'+(X(i)-bw/2)+'" y="'+Y(base+v)+'" width="'+bw+'" height="'+Math.max(0,Y(base)-Y(base+v)-1)+'" rx="2" fill="'+s.color+'"/>';base+=v})}
  }else{
   o.series.forEach(function(s,si){var d='';for(i=0;i<n;i++)d+=(i?'L':'M')+X(i)+' '+Y(s.data[i]);
@@ -282,7 +297,7 @@ function draw(el,o){
  el.onmousemove=at;el.ontouchstart=at;el.ontouchmove=at;
  el.onmouseleave=function(){band.style.display='none';tip.style.display='none'};
 }
-function mk(id,o){var el=document.getElementById(id);charts.push({el:el,o:o});draw(el,o)}
+function mk(id,o){var el=document.getElementById(id),f=charts.filter(function(c){return c.el===el})[0];if(f)f.o=o;else charts.push({el:el,o:o});draw(el,o)}
 function redraw(){charts.forEach(function(c){draw(c.el,c.o)})}
 window.addEventListener('resize',redraw);
 
@@ -316,12 +331,12 @@ function render(){
   kpi('cart',ORANGE,'จ่ายไปทั้งหมด',baht(ex),'ซื้อของ '+(inc?Math.round(sum(D,'cogs')/inc*100):0)+'% ของยอดขาย')+
   kpi('profit',up?GREEN:'#d03b3b','เหลือเป็นกำไร',(up?'':'-')+baht(Math.abs(np)),(up?'กำไร ':'ขาดทุน ')+pct+'% ของยอดขาย',up?'good':'bad')+
   kpi('calendar',YELLOW,'ขายเฉลี่ยวันละ',baht(open?inc/open:0),'เฉพาะวันที่เปิดร้าน');
- var cs=sum(D,'cash'),ts=sum(D,'tr'),ds=sum(D,'dl'),CH=[['เงินสด','cash',BLUE,cs],['เงินโอน','phone',GREEN,ts],['เดลิเวอรี','scooter',YELLOW,ds]];
+ var cs=sum(D,'cash'),ts=sum(D,'tr'),ds=sum(D,'dl'),CH=[['เงินสด','cash',BLUE,cs],['เงินโอน','phone',GREEN,ts],['เดลิเวอรี','scooter',LITE,ds]];
  document.getElementById('mix').innerHTML=CH.map(function(c){return '<div style="flex:'+c[3]+';background:'+c[2]+'"></div>'}).join('');
- document.getElementById('mixl').innerHTML=CH.map(function(c){return '<span style="display:inline-flex;align-items:center;gap:6px"><i style="background:'+c[2]+'"></i>'+ic(c[1]==='cash'?'cash':c[1])+' '+c[0]+' '+(inc?Math.round(c[3]/inc*100):0)+'% ('+baht(c[3])+')</span>'}).join('');
+ document.getElementById('mixl').innerHTML=CH.map(function(c){return '<span style="display:inline-flex;align-items:center;gap:6px"><i style="background:'+c[2]+'"></i>'+(c[1]=='scooter'?'<img src="grabfood.png" alt="GrabFood" style="height:22px;width:22px;object-fit:cover;border-radius:5px">':ic(c[1]))+' '+c[0]+' '+(inc?Math.round(c[3]/inc*100):0)+'% ('+baht(c[3])+')</span>'}).join('');
  /* รายได้ */
- document.getElementById('three').innerHTML=[['เงินสด','cash',BLUE,cs],['เงินโอน','phone',GREEN,ts],['เดลิเวอรี','scooter',YELLOW,ds]].map(function(c){
-  return '<div class="ch3"><div class="ic" style="color:'+c[2]+';background:'+c[2]+'1f">'+ic(c[1])+'</div><div class="l">'+c[0]+'</div><div class="v">'+baht(c[3])+'</div><div class="s">'+(inc?Math.round(c[3]/inc*100):0)+'% ของยอดขาย</div></div>'}).join('');
+ document.getElementById('three').innerHTML=[['เงินสด','cash',BLUE,cs],['เงินโอน','phone',GREEN,ts],['เดลิเวอรี','scooter',LITE,ds]].map(function(c){
+  return '<div class="ch3">'+(c[1]=='scooter'?'<img src="grabfood.png" alt="GrabFood" style="display:block;width:52px;height:52px;object-fit:cover;border-radius:12px;margin-bottom:6px">':'<div class="ic" style="color:'+c[2]+';background:'+c[2]+'1f">'+ic(c[1])+'</div>')+'<div class="l">'+c[0]+'</div><div class="v">'+baht(c[3])+'</div><div class="s">'+(inc?Math.round(c[3]/inc*100):0)+'% ของยอดขาย</div></div>'}).join('');
  var W=D.filter(function(x){return x.inc>0}),bi=W.length?W.reduce(function(a,b){return b.inc>a.inc?b:a}):null,lo=W.length?W.reduce(function(a,b){return b.inc<a.inc?b:a}):null;
  document.getElementById('incChips').innerHTML=bi?chip('วันที่ขายดีที่สุด','วัน'+bi.wf+'ที่ '+bi.d+' · '+baht(bi.inc))+chip('วันที่ขายน้อยที่สุด','วัน'+lo.wf+'ที่ '+lo.d+' · '+baht(lo.inc))+chip('เฉลี่ยวันละ',baht(inc/open)):'<div class="empty">ยังไม่มียอดขายในเดือนนี้</div>';
  ST.incD={W:W,mo:mo};renderInc();
@@ -334,8 +349,11 @@ function render(){
  document.getElementById('expLg').innerHTML=ser.map(function(s){return '<span><i style="background:'+s.color+'"></i>'+esc(s.name)+'</span>'}).join('')||'<span>ยังไม่มีรายจ่าย</span>';
  var wd=D.map(function(x){return x.w}),L=D.map(function(x){return x.d});
  charts=[];
- mk('c1',{type:'line',labels:L,wd:wd,series:[{name:'รายได้',color:BLUE,data:D.map(function(x){return x.inc})},{name:'รายจ่าย',color:ORANGE,dash:true,data:D.map(function(x){return x.exp})}]});
- mk('c2',{type:'bar',stacked:true,labels:L,wd:wd,series:[{name:'เงินสด',color:BLUE,data:D.map(function(x){return x.cash})},{name:'เงินโอน',color:GREEN,data:D.map(function(x){return x.tr})},{name:'เดลิเวอรี',color:YELLOW,data:D.map(function(x){return x.dl})}]});
+ var last=0;D.forEach(function(x){if(x.inc>0||x.exp>0)last=x.d});ST.c1={D:D,last:last||n,n:n,mo:mo};renderC1();
+ var mxv=Math.max(inc,ex)||1;
+ document.getElementById('cmp').innerHTML=[['ขายได้ (เงินเข้า)',inc,BLUE,'coins'],['จ่ายออก (เงินออก)',ex,ORANGE,'cart']].map(function(r){return '<div style="margin:12px 0"><div class="rt" style="font-size:16px"><span>'+ic(r[3])+' '+r[0]+'</span><b>'+baht(r[1])+'</b></div><div class="bar" style="height:24px;border-radius:7px;margin-top:5px"><i style="width:'+(r[1]/mxv*100)+'%;background:'+r[2]+';border-radius:7px"></i></div></div>'}).join('')+
+  '<div class="chip" style="margin-top:6px">'+(up?'เงินเข้ามากกว่าเงินออก เหลือเป็นกำไร':'เงินออกมากกว่าเงินเข้า ขาดทุน')+'<b style="color:'+(up?'var(--ok)':'var(--bad)')+'">'+baht(Math.abs(np))+'</b></div>';
+ mk('c2',{type:'bar',stacked:true,labels:L,wd:wd,series:[{name:'เงินสด',color:BLUE,data:D.map(function(x){return x.cash})},{name:'เงินโอน',color:GREEN,data:D.map(function(x){return x.tr})},{name:'เดลิเวอรี',color:LITE,data:D.map(function(x){return x.dl})}]});
  mk('c3',{type:'bar',stacked:true,labels:L,wd:wd,series:ser});
  /* ตัวเลือกวัน */
  var dsel=document.getElementById('dayf'),keep=dsel.value||'all';
@@ -344,7 +362,13 @@ function render(){
  dsel.value=dd.some(function(x){return String(x.d)==keep})?keep:'all';
  ST.cur={E:E,catColor:catColor};renderLists();
 }
-var showAll=false,expAsc=false,incAsc=false;
+var showAll=false,expAsc=false,incAsc=false,rng='all';
+function renderC1(){
+ var c=ST.c1;if(!c)return;var cnt=rng=='all'?c.last:Math.min(+rng,c.last),from=c.last-cnt,DD=c.D.slice(from,c.last),few=DD.length<=15;
+ document.querySelectorAll('#rng button').forEach(function(b){b.classList.toggle('on',b.dataset.r==rng)});
+ mk('c1',{type:'gbar',labels:DD.map(function(x){return x.d}),sub:few?DD.map(function(x){return x.w}):null,wd:DD.map(function(x){return x.w}),series:[{name:'ขายได้',color:BLUE,data:DD.map(function(x){return x.inc})},{name:'จ่ายออก',color:ORANGE,data:DD.map(function(x){return x.exp})}]});
+ document.getElementById('c1n').textContent='แสดงวันที่ '+(from+1)+' ถึง '+c.last+' '+TM[c.mo-1]+(c.last<c.n?' (วันหลังจากนั้นยังไม่มีข้อมูลในชีต)':'');
+}
 function renderInc(){
  if(!ST.incD)return;var W=ST.incD.W,mo=ST.incD.mo,R=W.slice().sort(function(a,b){return incAsc?a.d-b.d:b.d-a.d});
  document.querySelector('#incSort .ar').textContent=incAsc?'▲ เก่า→ใหม่':'▼ ใหม่→เก่า';
@@ -395,6 +419,7 @@ document.getElementById('more').onclick=function(){showAll=!showAll;renderLists(
 function onSort(id,fn){var e=document.getElementById(id);e.onclick=fn;e.onkeydown=function(ev){if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();fn()}}}
 onSort('expSort',function(){expAsc=!expAsc;renderLists()});
 onSort('incSort',function(){incAsc=!incAsc;renderInc()});
+document.querySelectorAll('#rng button').forEach(function(b){b.onclick=function(){rng=b.dataset.r;renderC1()}});
 document.getElementById('rf').onclick=load;
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 setInterval(function(){if(!document.hidden)load()},REFRESH_MS);
