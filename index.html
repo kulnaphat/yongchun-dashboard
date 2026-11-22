@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>แดชบอร์ดร้านอาหาร</title>
+<link rel="icon" type="image/png" href="logo.png">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--mute:#6b6a64;--line:#e4e2da;--blue:#2a78d6;--orange:#eb6834;--green:#1baf7a;--yellow:#eda100;--ok:#1d6b43;--bad:#a32d2d;--warnbg:#fff4d6;--warn:#7a5200;--okbg:#e6f4ec}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
-.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.wrap{margin:0;padding:0}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.15em}
 header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:10px}
 h1{font-size:24px;margin:0;font-weight:600}
@@ -21,9 +22,18 @@ select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line)
 .btn{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .btn.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .why{width:100%;color:var(--warn);font-size:13px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-nav button{font:inherit;font-size:16px;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start}
+main{width:100%;max-width:1080px;margin:0 auto;padding:16px 22px}
+aside{order:-1;position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:22px 14px}
+.brand{text-align:center;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand img{display:block;width:150px;max-width:100%;height:auto;margin:0 auto}
+.menuT{font-size:13px;color:var(--mute);margin:0 4px 8px}
+nav{display:flex;flex-direction:column;gap:8px}
+nav button{font:inherit;font-size:16px;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button:hover{background:var(--bg)}
 nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:1000px) and (min-width:701px){.layout{grid-template-columns:190px minmax(0,1fr)}main{padding:16px 14px}.brand img{width:120px}nav button{padding:11px 12px;font-size:15px}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}main{padding:14px 16px}aside{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);order:-1;display:flex;flex-direction:column;padding:12px 16px}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;padding-bottom:10px}.brand img{width:64px;margin:0}nav{flex-direction:row;flex-wrap:wrap}nav button{width:auto;flex:1 1 auto;justify-content:center;padding:10px 14px;font-size:15px}.menuT{display:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
 .say{font-size:18px;margin:0}.say b{font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
@@ -66,7 +76,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap"><div class="layout"><main>
   <header>
     <h1>แดชบอร์ดร้านอาหาร</h1>
     <label class="pick">ดูเดือน&nbsp;<select id="mo"></select></label>
@@ -78,12 +88,6 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
     <button class="btn" id="rf" type="button"><span id="rfIc"></span>รีเฟรชข้อมูล</button>
     <div class="why" id="why"></div>
   </div>
-
-  <nav id="nav">
-    <button data-t="ov" class="on"><span data-ic="home"></span>ภาพรวม</button>
-    <button data-t="inc"><span data-ic="coins"></span>รายได้รายวัน</button>
-    <button data-t="exp"><span data-ic="cart"></span>ค่าใช้จ่ายรายวัน</button>
-  </nav>
 
   <section class="pg on" id="ov">
     <div class="card"><p class="say" id="say"></p></div>
@@ -143,7 +147,18 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
   </section>
 
   <footer>กดปุ่ม "รีเฟรชข้อมูล" เพื่อดึงตัวเลขล่าสุดจากชีต (หน้านี้ดึงใหม่เองทุก 2 นาทีด้วย)</footer>
-</div>
+</main>
+
+<aside>
+  <div class="brand"><img src="logo.png" alt="โลโก้ บริษัท หย่งชุน มั่นถัง จำกัด (YONGCHUN MANTANG CO., LTD.)"></div>
+  <p class="menuT">เลือกดูข้อมูล</p>
+  <nav id="nav">
+    <button data-t="ov" class="on"><span data-ic="home"></span>ภาพรวม</button>
+    <button data-t="inc"><span data-ic="coins"></span>รายได้รายวัน</button>
+    <button data-t="exp"><span data-ic="cart"></span>ค่าใช้จ่ายรายวัน</button>
+  </nav>
+</aside>
+</div></div>
 
 <script>
 /* ===== ตั้งค่าการเชื่อมชีต ===== */
