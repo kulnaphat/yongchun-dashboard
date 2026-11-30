@@ -87,7 +87,6 @@ input.dt{width:9.5em;font:inherit;font-size:16px;padding:7px 10px;border:1px sol
 .rptCo{font-size:15px;color:var(--mute)}.rptT{font-size:22px;font-weight:600;color:var(--accent)}.rptP{font-size:16px}
 .rptWarn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 12px;margin-bottom:10px;font-size:14px}
 .rptSum{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px;margin:0 0 10px}
-.rptH3{font-size:16px;font-weight:600;margin:18px 0 6px}
 .rptFoot{font-size:12px;color:var(--mute);margin-top:14px}
 @media print{
  @page{size:A4 portrait;margin:14mm}
@@ -476,16 +475,14 @@ function renderRep(){
   var nd=Object.keys(days).length,tc=sum(R,'cash'),tt=sum(R,'tr'),td=sum(R,'dl'),tall=tc+tt+td;
   body='<p class="rptSum"><span>จำนวนวันที่ขาย <b>'+nd+'</b> วัน</span><span>ยอดขายรวม <b>'+m2(tall)+'</b> บาท</span><span>เฉลี่ยวันละ <b>'+m2(nd?tall/nd:0)+'</b> บาท</span></p>'+
    '<div class="tw"><table><thead><tr><th>วันที่</th><th class="n">เงินสด</th><th class="n">เงินโอน</th><th class="n">เดลิเวอรี</th><th class="n">รวมทั้งวัน</th></tr></thead><tbody>'+
-   (R.map(function(r){return '<tr><td>วัน'+WDF[new Date(r.dt.y,r.dt.m-1,r.dt.d).getDay()]+'ที่ '+fdate(r.dt)+'</td><td class="n">'+m2(r.cash)+'</td><td class="n">'+m2(r.tr)+'</td><td class="n">'+m2(r.dl)+'</td><td class="n"><b>'+m2(r.cash+r.tr+r.dl)+'</b></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>')+
+   (R.map(function(r){return '<tr><td>'+fdate(r.dt)+'</td><td class="n">'+m2(r.cash)+'</td><td class="n">'+m2(r.tr)+'</td><td class="n">'+m2(r.dl)+'</td><td class="n"><b>'+m2(r.cash+r.tr+r.dl)+'</b></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>')+
    '</tbody>'+(R.length?'<tfoot><tr><td>รวมทั้งหมด ('+nd+' วัน)</td><td class="n">'+m2(tc)+'</td><td class="n">'+m2(tt)+'</td><td class="n">'+m2(td)+'</td><td class="n">'+m2(tall)+'</td></tr></tfoot>':'')+'</table></div>'}
  else{
   var X=ST.exps.filter(inR).sort(byDate),tx=sum(X,'amt');
   body='<p class="rptSum"><span>จำนวน <b>'+X.length+'</b> รายการ</span><span>รวมจ่ายทั้งหมด <b>'+m2(tx)+'</b> บาท</span></p>'+
    '<div class="tw"><table><thead><tr><th>วันที่</th><th>จ่ายให้</th><th>ค่าอะไร</th><th>รายละเอียด</th><th class="n">จำนวนเงิน</th></tr></thead><tbody>'+
    (X.map(function(e){return '<tr><td>'+fdate(e.dt)+'</td><td>'+esc(e.sup)+'</td><td>'+esc(e.cat)+'</td><td class="d">'+esc(e.det)+'</td><td class="n"><b>'+m2(e.amt)+'</b></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">ไม่มีรายจ่ายในช่วงนี้</td></tr>')+
-   '</tbody>'+(X.length?'<tfoot><tr><td colspan="4">รวมทั้งหมด ('+X.length+' รายการ)</td><td class="n">'+m2(tx)+'</td></tr></tfoot>':'')+'</table></div>'+
-   (X.length?'<div class="rptH3">สรุปตามประเภทค่าใช้จ่าย</div><div class="tw"><table><thead><tr><th>ค่าอะไร</th><th class="n">จำนวนเงิน</th><th class="n">สัดส่วน</th></tr></thead><tbody>'+
-    group(X,'cat').map(function(c){return '<tr><td>'+esc(c.n)+'</td><td class="n">'+m2(c.v)+'</td><td class="n">'+(tx?(c.v/tx*100).toFixed(1):'0.0')+'%</td></tr>'}).join('')+'</tbody></table></div>':'')}
+   '</tbody>'+(X.length?'<tfoot><tr><td colspan="4">รวมทั้งหมด ('+X.length+' รายการ)</td><td class="n">'+m2(tx)+'</td></tr></tfoot>':'')+'</table></div>'}
  out.innerHTML='<div class="rpt"><div class="rptHead"><img src="logo.png" alt=""><div><div class="rptCo">บริษัท หย่งชุน มั่นถัง จำกัด</div><div class="rptT">'+title+'</div><div class="rptP">'+label+'</div></div></div>'+
   (ST.live?'':'<div class="rptWarn">คำเตือน: ตอนนี้เป็นข้อมูลตัวอย่าง ไม่ใช่ตัวเลขจริง (ยังเปิดชีตไม่ได้) อย่านำรายงานนี้ไปใช้</div>')+
   body+'<div class="rptFoot">พิมพ์เมื่อ <span id="repStamp">'+nowStamp()+'</span> · ข้อมูลจาก Google Sheet ของร้าน</div></div>'}
