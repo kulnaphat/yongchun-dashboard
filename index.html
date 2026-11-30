@@ -78,7 +78,10 @@ tfoot td{font-weight:600;border-top:2px solid var(--accent);border-bottom:0;back
 .pg{display:none}.pg.on{display:block}
 footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
 @media(max-width:560px){h1{font-size:20px}.kpi .v{font-size:25px}.ch{height:260px}}
-input[type=date]{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input.dt{width:9.5em;font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.dtw{position:relative;display:inline-block;vertical-align:middle}
+.dtb{padding:8px 11px;font-size:18px;border-radius:10px}
+.dtp{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
 .rptHead{display:flex;align-items:center;gap:16px;padding-bottom:12px;margin-bottom:12px;border-bottom:2px solid var(--accent)}
 .rptHead img{width:80px;height:auto;flex:none}
 .rptCo{font-size:15px;color:var(--mute)}.rptT{font-size:22px;font-weight:600;color:var(--accent)}.rptP{font-size:16px}
@@ -190,7 +193,7 @@ input[type=date]{font:inherit;font-size:16px;padding:7px 10px;border:1px solid v
       <div class="seg" id="repMode" role="group" aria-label="เลือกช่วงเวลา"><span class="segT">ช่วงเวลา</span><button type="button" data-rm="month">ทั้งเดือน</button><button type="button" data-rm="range">เลือกช่วงวันที่</button></div>
       <div class="seg">
         <span id="repMoBox"><label class="pick">เดือน&nbsp;<select id="repMo"></select></label></span>
-        <span id="repRgBox" class="pick">จาก&nbsp;<input type="date" id="repFrom">&nbsp;ถึง&nbsp;<input type="date" id="repTo"></span>
+        <span id="repRgBox" class="pick">จาก&nbsp;<input type="text" class="dt" id="repFrom" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" autocomplete="off" aria-label="วันที่เริ่มต้น เป็น วัน/เดือน/ปี"> <span class="dtw"><button type="button" class="btn dtb" data-pk="repFrom" title="เลือกวันที่จากปฏิทิน" aria-label="เปิดปฏิทินเลือกวันที่เริ่มต้น"><span data-ic="calendar"></span></button><input type="date" class="dtp" id="repFromPk" tabindex="-1" aria-hidden="true"></span>&nbsp;ถึง&nbsp;<input type="text" class="dt" id="repTo" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" autocomplete="off" aria-label="วันที่สิ้นสุด เป็น วัน/เดือน/ปี"> <span class="dtw"><button type="button" class="btn dtb" data-pk="repTo" title="เลือกวันที่จากปฏิทิน" aria-label="เปิดปฏิทินเลือกวันที่สิ้นสุด"><span data-ic="calendar"></span></button><input type="date" class="dtp" id="repToPk" tabindex="-1" aria-hidden="true"></span></span><span class="how" style="margin:0;width:100%">กดปุ่มปฏิทินเพื่อเลือกวันที่ หรือพิมพ์เองเป็น วัน/เดือน/ปี (พ.ศ.) เช่น 05/11/2569 แล้วกด Enter</span>
       </div>
       <button class="btn" id="repPrint" type="button" style="margin-top:6px"><span id="repPrintIc"></span>พิมพ์ / บันทึกเป็น PDF</button>
     </div>
@@ -436,11 +439,13 @@ function renderLists(){
 var REP={type:'sales',mode:'month',key:0,from:'',to:'',touched:false,fname:'รายงาน',moHtml:''};
 function pad2(n){return (n<10?'0':'')+n}
 function dkey(dt){return dt.k*100+dt.d}
-function fdate(dt){return dt.d+' '+TM[dt.m-1]+' '+(dt.y<2400?dt.y+543:dt.y)}
-function iso2dt(s){var a=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return a?{y:+a[1],m:+a[2],d:+a[3],k:+a[1]*100+ +a[2]}:null}
+function fdate(dt){return pad2(dt.d)+'/'+pad2(dt.m)+'/'+(dt.y<2400?dt.y+543:dt.y)}
+function parseDMY(s){var a=String(s||'').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(!a)return null;
+ var d=+a[1],m=+a[2],y=+a[3];if(y>2400)y-=543;var t=new Date(y,m-1,d);
+ if(t.getFullYear()!=y||t.getMonth()!=m-1||t.getDate()!=d)return null;return {y:y,m:m,d:d,k:y*100+m}}
 function m2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function nowStamp(){var d=new Date();return d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'}
-function repMonthRange(){var y=Math.floor(REP.key/100),m=REP.key%100;REP.from=y+'-'+pad2(m)+'-01';REP.to=y+'-'+pad2(m)+'-'+pad2(daysIn(y,m))}
+function nowStamp(){var d=new Date();return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+(d.getFullYear()+543)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' น.'}
+function repMonthRange(){var y=Math.floor(REP.key/100),m=REP.key%100;REP.from=fdate({d:1,m:m,y:y});REP.to=fdate({d:daysIn(y,m),m:m,y:y})}
 function renderRep(){
  var out=document.getElementById('repOut'),keys={};
  ST.sales.concat(ST.exps).forEach(function(r){keys[r.dt.k]=1});
@@ -458,8 +463,8 @@ function renderRep(){
  document.getElementById('repRgBox').style.display=REP.mode=='range'?'':'none';
  var lo,hi,label;
  if(REP.mode=='month'){lo=REP.key*100+1;hi=REP.key*100+31;label='เดือน '+monthName(REP.key)}
- else{var a=iso2dt(REP.from),b=iso2dt(REP.to);
-  if(!a||!b){out.innerHTML='<div class="empty">กรุณาเลือกวันที่ให้ครบทั้ง "จาก" และ "ถึง"</div>';return}
+ else{var a=parseDMY(REP.from),b=parseDMY(REP.to);
+  if(!a||!b){out.innerHTML='<div class="empty">กรุณากรอกวันที่ "จาก" และ "ถึง" ให้ครบและถูกต้อง เป็น วัน/เดือน/ปี เช่น 05/11/2569</div>';return}
   lo=dkey(a);hi=dkey(b);
   if(lo>hi){out.innerHTML='<div class="empty">วันที่ "จาก" ต้องไม่มากกว่าวันที่ "ถึง"</div>';return}
   label='วันที่ '+fdate(a)+' ถึง '+fdate(b)}
@@ -520,8 +525,12 @@ document.querySelectorAll('#rng button').forEach(function(b){b.onclick=function(
 document.querySelectorAll('#repType button').forEach(function(b){b.onclick=function(){REP.type=b.dataset.rt;renderRep()}});
 document.querySelectorAll('#repMode button').forEach(function(b){b.onclick=function(){REP.mode=b.dataset.rm;renderRep()}});
 document.getElementById('repMo').onchange=function(e){REP.key=+e.target.value;if(!REP.touched)repMonthRange();renderRep()};
-document.getElementById('repFrom').onchange=function(e){REP.from=e.target.value;REP.touched=true;renderRep()};
-document.getElementById('repTo').onchange=function(e){REP.to=e.target.value;REP.touched=true;renderRep()};
+function repDate(id,key){document.getElementById(id).onchange=function(e){var v=e.target.value,dt=parseDMY(v);REP[key]=dt?fdate(dt):v;REP.touched=true;renderRep()}}
+repDate('repFrom','from');repDate('repTo','to');
+function repPick(id,key){var txt=document.getElementById(id),pk=document.getElementById(id+'Pk'),btn=document.querySelector('[data-pk='+id+']');
+ btn.onclick=function(){var dt=parseDMY(txt.value);pk.value=dt?dt.y+'-'+pad2(dt.m)+'-'+pad2(dt.d):'';try{pk.showPicker()}catch(e){pk.focus();pk.click()}};
+ pk.onchange=function(){var a=pk.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!a)return;REP[key]=fdate({y:+a[1],m:+a[2],d:+a[3]});REP.touched=true;renderRep()}}
+repPick('repFrom','from');repPick('repTo','to');
 document.getElementById('repPrintIc').innerHTML=ic('report');
 document.getElementById('repPrint').onclick=function(){window.print()};
 document.getElementById('rf').onclick=load;
