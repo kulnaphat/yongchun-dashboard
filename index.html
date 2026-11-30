@@ -78,6 +78,30 @@ tfoot td{font-weight:600;border-top:2px solid var(--accent);border-bottom:0;back
 .pg{display:none}.pg.on{display:block}
 footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
 @media(max-width:560px){h1{font-size:20px}.kpi .v{font-size:25px}.ch{height:260px}}
+input[type=date]{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.rptHead{display:flex;align-items:center;gap:16px;padding-bottom:12px;margin-bottom:12px;border-bottom:2px solid var(--accent)}
+.rptHead img{width:80px;height:auto;flex:none}
+.rptCo{font-size:15px;color:var(--mute)}.rptT{font-size:22px;font-weight:600;color:var(--accent)}.rptP{font-size:16px}
+.rptWarn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 12px;margin-bottom:10px;font-size:14px}
+.rptSum{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px;margin:0 0 10px}
+.rptH3{font-size:16px;font-weight:600;margin:18px 0 6px}
+.rptFoot{font-size:12px;color:var(--mute);margin-top:14px}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ html,body{background:#fff}
+ aside,header,.status,footer,#repCtl,.pg:not(#rep){display:none!important}
+ .layout{display:block}
+ main{max-width:none;padding:0}
+ #repOut{border:0;border-radius:0;padding:0;margin:0}
+ .tw{overflow:visible}
+ table{font-size:12px}
+ th,td{padding:4px 6px;white-space:normal}
+ thead{display:table-header-group}
+ tfoot{display:table-row-group}
+ tr{break-inside:avoid}
+ tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .rptHead{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -158,6 +182,21 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
     </div>
   </section>
 
+  <section class="pg" id="rep">
+    <div class="card" id="repCtl">
+      <h2><span data-ic="report"></span>ดึงรายงาน</h2>
+      <p class="how">เลือกประเภทรายงานและช่วงเวลา ระบบจะแสดงรายงานด้านล่างทันที แล้วกดปุ่ม "พิมพ์ / บันทึกเป็น PDF" (ในหน้าต่างพิมพ์ให้เลือกเครื่องพิมพ์เป็น "Save as PDF" หรือ "บันทึกเป็น PDF")</p>
+      <div class="seg" id="repType" role="group" aria-label="เลือกประเภทรายงาน"><span class="segT">รายงาน</span><button type="button" data-rt="sales">ยอดขาย</button><button type="button" data-rt="exp">รายจ่าย</button></div>
+      <div class="seg" id="repMode" role="group" aria-label="เลือกช่วงเวลา"><span class="segT">ช่วงเวลา</span><button type="button" data-rm="month">ทั้งเดือน</button><button type="button" data-rm="range">เลือกช่วงวันที่</button></div>
+      <div class="seg">
+        <span id="repMoBox"><label class="pick">เดือน&nbsp;<select id="repMo"></select></label></span>
+        <span id="repRgBox" class="pick">จาก&nbsp;<input type="date" id="repFrom">&nbsp;ถึง&nbsp;<input type="date" id="repTo"></span>
+      </div>
+      <button class="btn" id="repPrint" type="button" style="margin-top:6px"><span id="repPrintIc"></span>พิมพ์ / บันทึกเป็น PDF</button>
+    </div>
+    <div class="card" id="repOut"></div>
+  </section>
+
   <footer>กดปุ่ม "รีเฟรชข้อมูล" เพื่อดึงตัวเลขล่าสุดจากชีต (หน้านี้ดึงใหม่เองทุก 2 นาทีด้วย)</footer>
 </main>
 
@@ -168,6 +207,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;margin:20px 0 8px}
     <button data-t="ov" class="on"><span data-ic="home"></span>ภาพรวม</button>
     <button data-t="inc"><span data-ic="coins"></span>รายได้รายวัน</button>
     <button data-t="exp"><span data-ic="cart"></span>ค่าใช้จ่ายรายวัน</button>
+    <button data-t="rep"><span data-ic="report"></span>ดึงรายงาน</button>
   </nav>
 </aside>
 </div></div>
@@ -198,7 +238,8 @@ var P={
  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
- refresh:'<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>'
+ refresh:'<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ report:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>'
 };
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||P.tag)+'</svg>'}
 function fillIcons(root){(root||document).querySelectorAll('[data-ic]').forEach(function(e){e.innerHTML=ic(e.dataset.ic)})}
@@ -361,6 +402,7 @@ function render(){
  dsel.innerHTML='<option value="all">ทั้งเดือน</option>'+dd.map(function(x){return '<option value="'+x.d+'">วัน'+x.wf+'ที่ '+x.d+' ('+baht(x.exp)+')</option>'}).join('');
  dsel.value=dd.some(function(x){return String(x.d)==keep})?keep:'all';
  ST.cur={E:E,catColor:catColor};renderLists();
+ renderRep();
 }
 var showAll=false,expAsc=false,incAsc=false,rng='all';
 function renderC1(){
@@ -389,6 +431,61 @@ function renderLists(){
  var mb=document.getElementById('more');
  if(R.length>12){mb.style.display='inline-flex';mb.textContent=showAll?'ย่อรายการ':'ดูทั้งหมด ('+R.length+' รายการ)'}else mb.style.display='none';
 }
+
+/* ===== หน้ารายงาน (เลือกเดือน/ช่วงวันที่ แล้วพิมพ์เป็น PDF) ===== */
+var REP={type:'sales',mode:'month',key:0,from:'',to:'',touched:false,fname:'รายงาน',moHtml:''};
+function pad2(n){return (n<10?'0':'')+n}
+function dkey(dt){return dt.k*100+dt.d}
+function fdate(dt){return dt.d+' '+TM[dt.m-1]+' '+(dt.y<2400?dt.y+543:dt.y)}
+function iso2dt(s){var a=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return a?{y:+a[1],m:+a[2],d:+a[3],k:+a[1]*100+ +a[2]}:null}
+function m2(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function nowStamp(){var d=new Date();return d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})+' '+d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.'}
+function repMonthRange(){var y=Math.floor(REP.key/100),m=REP.key%100;REP.from=y+'-'+pad2(m)+'-01';REP.to=y+'-'+pad2(m)+'-'+pad2(daysIn(y,m))}
+function renderRep(){
+ var out=document.getElementById('repOut'),keys={};
+ ST.sales.concat(ST.exps).forEach(function(r){keys[r.dt.k]=1});
+ var ks=Object.keys(keys).map(Number).sort(function(a,b){return b-a});
+ if(!ks.length){out.innerHTML='<div class="empty">ยังไม่มีข้อมูลในชีต</div>';return}
+ if(ks.indexOf(REP.key)<0){REP.key=ks.indexOf(ST.key)>=0?ST.key:ks[0];if(!REP.touched)repMonthRange()}
+ if(!REP.from)repMonthRange();
+ var mh=ks.map(function(k){return '<option value="'+k+'"'+(k==REP.key?' selected':'')+'>'+monthName(k)+'</option>'}).join('');
+ if(mh!==REP.moHtml){document.getElementById('repMo').innerHTML=mh;REP.moHtml=mh}
+ document.getElementById('repMo').value=REP.key;
+ document.getElementById('repFrom').value=REP.from;document.getElementById('repTo').value=REP.to;
+ document.querySelectorAll('#repType button').forEach(function(b){b.classList.toggle('on',b.dataset.rt==REP.type)});
+ document.querySelectorAll('#repMode button').forEach(function(b){b.classList.toggle('on',b.dataset.rm==REP.mode)});
+ document.getElementById('repMoBox').style.display=REP.mode=='month'?'':'none';
+ document.getElementById('repRgBox').style.display=REP.mode=='range'?'':'none';
+ var lo,hi,label;
+ if(REP.mode=='month'){lo=REP.key*100+1;hi=REP.key*100+31;label='เดือน '+monthName(REP.key)}
+ else{var a=iso2dt(REP.from),b=iso2dt(REP.to);
+  if(!a||!b){out.innerHTML='<div class="empty">กรุณาเลือกวันที่ให้ครบทั้ง "จาก" และ "ถึง"</div>';return}
+  lo=dkey(a);hi=dkey(b);
+  if(lo>hi){out.innerHTML='<div class="empty">วันที่ "จาก" ต้องไม่มากกว่าวันที่ "ถึง"</div>';return}
+  label='วันที่ '+fdate(a)+' ถึง '+fdate(b)}
+ var inR=function(r){var v=dkey(r.dt);return v>=lo&&v<=hi},byDate=function(a,b){return dkey(a.dt)-dkey(b.dt)};
+ var title=REP.type=='sales'?'รายงานยอดขายรายวัน':'รายงานรายจ่าย',body;
+ REP.fname=title+' '+label;
+ if(REP.type=='sales'){
+  var R=ST.sales.filter(inR).sort(byDate),days={};R.forEach(function(r){days[dkey(r.dt)]=1});
+  var nd=Object.keys(days).length,tc=sum(R,'cash'),tt=sum(R,'tr'),td=sum(R,'dl'),tall=tc+tt+td;
+  body='<p class="rptSum"><span>จำนวนวันที่ขาย <b>'+nd+'</b> วัน</span><span>ยอดขายรวม <b>'+m2(tall)+'</b> บาท</span><span>เฉลี่ยวันละ <b>'+m2(nd?tall/nd:0)+'</b> บาท</span></p>'+
+   '<div class="tw"><table><thead><tr><th>วันที่</th><th class="n">เงินสด</th><th class="n">เงินโอน</th><th class="n">เดลิเวอรี</th><th class="n">รวมทั้งวัน</th></tr></thead><tbody>'+
+   (R.map(function(r){return '<tr><td>วัน'+WDF[new Date(r.dt.y,r.dt.m-1,r.dt.d).getDay()]+'ที่ '+fdate(r.dt)+'</td><td class="n">'+m2(r.cash)+'</td><td class="n">'+m2(r.tr)+'</td><td class="n">'+m2(r.dl)+'</td><td class="n"><b>'+m2(r.cash+r.tr+r.dl)+'</b></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>')+
+   '</tbody>'+(R.length?'<tfoot><tr><td>รวมทั้งหมด ('+nd+' วัน)</td><td class="n">'+m2(tc)+'</td><td class="n">'+m2(tt)+'</td><td class="n">'+m2(td)+'</td><td class="n">'+m2(tall)+'</td></tr></tfoot>':'')+'</table></div>'}
+ else{
+  var X=ST.exps.filter(inR).sort(byDate),tx=sum(X,'amt');
+  body='<p class="rptSum"><span>จำนวน <b>'+X.length+'</b> รายการ</span><span>รวมจ่ายทั้งหมด <b>'+m2(tx)+'</b> บาท</span></p>'+
+   '<div class="tw"><table><thead><tr><th>วันที่</th><th>จ่ายให้</th><th>ค่าอะไร</th><th>รายละเอียด</th><th class="n">จำนวนเงิน</th></tr></thead><tbody>'+
+   (X.map(function(e){return '<tr><td>'+fdate(e.dt)+'</td><td>'+esc(e.sup)+'</td><td>'+esc(e.cat)+'</td><td class="d">'+esc(e.det)+'</td><td class="n"><b>'+m2(e.amt)+'</b></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">ไม่มีรายจ่ายในช่วงนี้</td></tr>')+
+   '</tbody>'+(X.length?'<tfoot><tr><td colspan="4">รวมทั้งหมด ('+X.length+' รายการ)</td><td class="n">'+m2(tx)+'</td></tr></tfoot>':'')+'</table></div>'+
+   (X.length?'<div class="rptH3">สรุปตามประเภทค่าใช้จ่าย</div><div class="tw"><table><thead><tr><th>ค่าอะไร</th><th class="n">จำนวนเงิน</th><th class="n">สัดส่วน</th></tr></thead><tbody>'+
+    group(X,'cat').map(function(c){return '<tr><td>'+esc(c.n)+'</td><td class="n">'+m2(c.v)+'</td><td class="n">'+(tx?(c.v/tx*100).toFixed(1):'0.0')+'%</td></tr>'}).join('')+'</tbody></table></div>':'')}
+ out.innerHTML='<div class="rpt"><div class="rptHead"><img src="logo.png" alt=""><div><div class="rptCo">บริษัท หย่งชุน มั่นถัง จำกัด</div><div class="rptT">'+title+'</div><div class="rptP">'+label+'</div></div></div>'+
+  (ST.live?'':'<div class="rptWarn">คำเตือน: ตอนนี้เป็นข้อมูลตัวอย่าง ไม่ใช่ตัวเลขจริง (ยังเปิดชีตไม่ได้) อย่านำรายงานนี้ไปใช้</div>')+
+  body+'<div class="rptFoot">พิมพ์เมื่อ <span id="repStamp">'+nowStamp()+'</span> · ข้อมูลจาก Google Sheet ของร้าน</div></div>'}
+window.addEventListener('beforeprint',function(){var s=document.getElementById('repStamp');if(s)s.textContent=nowStamp();REP.oldTitle=document.title;document.title=REP.fname});
+window.addEventListener('afterprint',function(){if(REP.oldTitle)document.title=REP.oldTitle});
 
 /* ===== สถานะ + ดึงข้อมูล ===== */
 function setStatus(){
@@ -420,6 +517,13 @@ function onSort(id,fn){var e=document.getElementById(id);e.onclick=fn;e.onkeydow
 onSort('expSort',function(){expAsc=!expAsc;renderLists()});
 onSort('incSort',function(){incAsc=!incAsc;renderInc()});
 document.querySelectorAll('#rng button').forEach(function(b){b.onclick=function(){rng=b.dataset.r;renderC1()}});
+document.querySelectorAll('#repType button').forEach(function(b){b.onclick=function(){REP.type=b.dataset.rt;renderRep()}});
+document.querySelectorAll('#repMode button').forEach(function(b){b.onclick=function(){REP.mode=b.dataset.rm;renderRep()}});
+document.getElementById('repMo').onchange=function(e){REP.key=+e.target.value;if(!REP.touched)repMonthRange();renderRep()};
+document.getElementById('repFrom').onchange=function(e){REP.from=e.target.value;REP.touched=true;renderRep()};
+document.getElementById('repTo').onchange=function(e){REP.to=e.target.value;REP.touched=true;renderRep()};
+document.getElementById('repPrintIc').innerHTML=ic('report');
+document.getElementById('repPrint').onclick=function(){window.print()};
 document.getElementById('rf').onclick=load;
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 setInterval(function(){if(!document.hidden)load()},REFRESH_MS);
