@@ -220,6 +220,7 @@ var SHEET_ID='1z8P2eizbhAzq5jfxJ4xdy626sElAHOvKlg4RkpiGESU';
 var TAB_SALES='ยอดขายรายวัน 每日营业额';
 var TAB_EXP='รายจ่าย 支出';
 var REFRESH_MS=120000;
+var VAT_RATE=0.07; /* ภาษีมูลค่าเพิ่ม 7% (ยอดขายในชีตถือว่ารวมภาษีแล้ว ใช้ถอดภาษีในรายงานยอดขาย) */
 
 /* ===== ไอคอน (วาดเอง ไม่ต้องใช้อินเทอร์เน็ต) ===== */
 var P={
@@ -472,11 +473,13 @@ function renderRep(){
  REP.fname=title+' '+label;
  if(REP.type=='sales'){
   var R=ST.sales.filter(inR).sort(byDate),days={};R.forEach(function(r){days[dkey(r.dt)]=1});
-  var nd=Object.keys(days).length,tc=sum(R,'cash'),tt=sum(R,'tr'),td=sum(R,'dl'),tall=tc+tt+td;
-  body='<p class="rptSum"><span>จำนวนวันที่ขาย <b>'+nd+'</b> วัน</span><span>ยอดขายรวม <b>'+m2(tall)+'</b> บาท</span><span>เฉลี่ยวันละ <b>'+m2(nd?tall/nd:0)+'</b> บาท</span></p>'+
-   '<div class="tw"><table><thead><tr><th>วันที่</th><th class="n">เงินสด</th><th class="n">เงินโอน</th><th class="n">เดลิเวอรี</th><th class="n">รวมทั้งวัน</th></tr></thead><tbody>'+
-   (R.map(function(r){return '<tr><td>'+fdate(r.dt)+'</td><td class="n">'+m2(r.cash)+'</td><td class="n">'+m2(r.tr)+'</td><td class="n">'+m2(r.dl)+'</td><td class="n"><b>'+m2(r.cash+r.tr+r.dl)+'</b></td></tr>'}).join('')||'<tr><td colspan="5" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>')+
-   '</tbody>'+(R.length?'<tfoot><tr><td>รวมทั้งหมด ('+nd+' วัน)</td><td class="n">'+m2(tc)+'</td><td class="n">'+m2(tt)+'</td><td class="n">'+m2(td)+'</td><td class="n">'+m2(tall)+'</td></tr></tfoot>':'')+'</table></div>'}
+  /* ถอดภาษีจากยอดรวมของแต่ละวัน: ก่อนภาษี = ยอดรวม ÷ 1.07 (ปัดสตางค์) ภาษี = ยอดรวม − ก่อนภาษี ให้บวกกันได้ยอดรวมพอดีทุกแถว */
+  R.forEach(function(r){r.t=r.cash+r.tr+r.dl;r.b=Math.round(r.t/(1+VAT_RATE)*100)/100;r.v=Math.round((r.t-r.b)*100)/100});
+  var nd=Object.keys(days).length,tc=sum(R,'cash'),tt=sum(R,'tr'),td=sum(R,'dl'),tall=sum(R,'t'),tb=sum(R,'b'),tv=sum(R,'v'),vp=Math.round(VAT_RATE*100);
+  body='<p class="rptSum"><span>จำนวนวันที่ขาย <b>'+nd+'</b> วัน</span><span>มูลค่าสินค้า (ก่อนภาษี) <b>'+m2(tb)+'</b> บาท</span><span>ภาษีมูลค่าเพิ่ม '+vp+'% <b>'+m2(tv)+'</b> บาท</span><span>รวมทั้งสิ้น <b>'+m2(tall)+'</b> บาท</span><span>เฉลี่ยวันละ <b>'+m2(nd?tall/nd:0)+'</b> บาท</span></p>'+
+   '<div class="tw"><table><thead><tr><th>วันที่</th><th class="n">เงินสด</th><th class="n">เงินโอน</th><th class="n">เดลิเวอรี</th><th class="n">มูลค่าสินค้า<br>(ก่อนภาษี)</th><th class="n">ภาษี '+vp+'%</th><th class="n">รวมทั้งสิ้น</th></tr></thead><tbody>'+
+   (R.map(function(r){return '<tr><td>'+fdate(r.dt)+'</td><td class="n">'+m2(r.cash)+'</td><td class="n">'+m2(r.tr)+'</td><td class="n">'+m2(r.dl)+'</td><td class="n">'+m2(r.b)+'</td><td class="n">'+m2(r.v)+'</td><td class="n"><b>'+m2(r.t)+'</b></td></tr>'}).join('')||'<tr><td colspan="7" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>')+
+   '</tbody>'+(R.length?'<tfoot><tr><td>รวมทั้งหมด ('+nd+' วัน)</td><td class="n">'+m2(tc)+'</td><td class="n">'+m2(tt)+'</td><td class="n">'+m2(td)+'</td><td class="n">'+m2(tb)+'</td><td class="n">'+m2(tv)+'</td><td class="n">'+m2(tall)+'</td></tr></tfoot>':'')+'</table></div>'}
  else{
   var X=ST.exps.filter(inR).sort(byDate),tx=sum(X,'amt');
   body='<p class="rptSum"><span>จำนวน <b>'+X.length+'</b> รายการ</span><span>รวมจ่ายทั้งหมด <b>'+m2(tx)+'</b> บาท</span></p>'+
